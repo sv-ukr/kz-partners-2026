@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оборудование для кассы — заявка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой каталог-прайс, спокойный и точный
+   IDEA: бланк заказа поставщика — выбираешь позиции, количество, итог внизу
+   PICTURE: сетка карточек товаров + живая корзина-бланк справа
+   COLOUR/TYPE: кобальт #1240e0, белый, чёрный; Space Grotesk + Inter
+   LAYOUT: шапка-полоса, фильтры, сетка | корзина (на телефоне — нижняя панель) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#eef1f8);--mut:light-dark(#5b6476,#97a0b4);
+--line:light-dark(#e3e7f0,#1f2638);--zone:light-dark(#eef2ff,#121a30);--card:light-dark(#fff,#0f1424);
+--ac:light-dark(#1240e0,#5b80ff);--acink:#fff;--ok:light-dark(#0b7a3b,#4cc77f);--warn:light-dark(#9a5b00,#e0a44a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ac);color:#fff;padding:22px max(4vw,16px) 26px}
+.top .in{max-width:1320px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,44px);text-wrap:balance}
+.top p{margin:8px 0 0;max-width:60ch;opacity:.9}
+.th{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.th:hover{background:rgba(255,255,255,.22)}
+</style>
+<header class="top"><div class="in">
+  <div>
+    <h1>Оборудование для кассы</h1>
+    <p>Выберите позиции и количество — менеджер перезвонит, подтвердит наличие и стоимость. Всё оборудование совместимо с Poster.</p>
+  </div>
+  <button class="th" id="th" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему">◐</button>
+</div></header>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:20px max(4vw,16px) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.q{flex:1 1 240px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
+.tg{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;font-size:15px}
+.tg input{width:18px;height:18px;accent-color:var(--ac)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:thin}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip b{font-weight:500;opacity:.6;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.c.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.ph{aspect-ratio:4/3;background:#fff;display:grid;place-items:center;position:relative}
+.ph img{width:100%;height:100%;object-fit:contain;padding:10px}
+.bd{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--zone);color:var(--warn)}
+.bd.ok{color:var(--ok)}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cat{font-size:13px;color:var(--mut)}
+.nm{font-size:15px;font-weight:500;line-height:1.35}
+.pr{margin-top:auto;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.pr strong{font-family:"Space Grotesk",sans-serif;font-size:19px;white-space:nowrap}
+.pr s{color:var(--mut);font-size:14px;white-space:nowrap}
+.add{height:44px;border-radius:10px;border:0;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+.add:hover{filter:brightness(1.08)}
+.stp{display:grid;grid-template-columns:44px 1fr 44px;height:44px;border:1px solid var(--ac);border-radius:10px;overflow:hidden}
+.stp button{border:0;background:var(--zone);font-size:20px;cursor:pointer}
+.stp input{border:0;text-align:center;background:transparent;font-size:16px;font-weight:600;width:100%}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+</style>
+<main class="wrap">
+<section aria-label="Каталог">
+  <div class="bar">
+    <input class="q" id="q" type="search" placeholder="Поиск: принтер, сканер, моноблок…" aria-label="Поиск">
+    <label class="tg"><input type="checkbox" id="stock"> Только в наличии</label>
+  </div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Категории"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.cart{position:sticky;top:16px;background:var(--zone);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+.cart h2{font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;text-decoration:underline;padding:6px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ln .s{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.ln .s button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.ln .r{text-align:right;font-weight:600;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-family:"Space Grotesk",sans-serif}
+.tot strong{font-size:26px;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:0}
+form{display:flex;flex-direction:column;gap:10px}
+form label{font-size:14px;font-weight:500;display:flex;flex-direction:column;gap:4px}
+form input,form select,form textarea{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+form textarea{height:72px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{height:50px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.msg{padding:12px;border-radius:10px;font-size:14px}
+.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.msg.err{background:color-mix(in srgb,#d33 15%,transparent)}
+.mbar{display:none}
+@media(max-width:980px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .cart{position:static;max-height:none}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ac);color:#fff;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px}
+ .mbar button{height:44px;border:0;border-radius:10px;background:#fff;color:#1240e0;font-weight:600;padding:0 16px;cursor:pointer}
+}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px}.nm{font-size:14px}.pr strong{font-size:16px}.two{grid-template-columns:1fr}}
+</style>
+<aside class="cart" id="cart" aria-label="Заявка">
+  <h2>Ваша заявка <button class="x" id="clr" type="button">Очистить</button></h2>
+  <div id="lines"></div>
+  <div class="tot"><span>Итого</span><strong id="tot">0 ₸</strong></div>
+  <p class="note">Цены ориентировочные. Позиции «под заказ» и «цена по запросу» менеджер уточнит при звонке.</p>
+  <form id="f" novalidate>
+    <label>Имя*<input name="name" required autocomplete="name"></label>
+    <label>Телефон*<input name="phone" type="tel" required value="+7 " autocomplete="tel" inputmode="tel"></label>
+    <div class="two">
+      <label>Город<select name="city"><option>Астана</option><option>Алматы</option><option>Актобе</option><option>Шымкент</option><option>Караганда</option><option>Другой</option></select></label>
+      <label>Формат<select name="format"><option>Ресторан</option><option>Кафе</option><option>Кофейня</option><option>Бар</option><option>Пекарня</option><option>Магазин</option><option>Фастфуд</option><option>Кальянная</option><option>Фудтрак</option><option>Кондитерская</option><option>Пиццерия</option><option>Столовая</option><option>Суши</option><option>Dark Kitchen</option><option>Доставка</option><option>Франшиза</option><option>Иной</option></select></label>
+    </div>
+    <label>Название заведения<input name="company" autocomplete="organization"></label>
+    <label>Комментарий<textarea name="comment" placeholder="Сроки, доставка, нужна ли настройка…"></textarea></label>
+    <button class="go" id="go" type="button">Отправить заявку</button>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </form>
+</aside>
+</main>
+<div class="mbar" id="mbar"><span id="mtxt">Выбрано: 0</span><button type="button" id="mgo">К заявке</button></div>
+
+<script>
+{
+/* ===== НАСТРОЙКА ===== вставьте сюда URL веб-приложения Google Apps Script */
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwY6wbwPZdYgZAQ3VKhk0e0rQtVOVUuPNKzwsY-I-g9i4_Faub3O5vmHb1uGkDcdRRK/exec";
+const IMG = "https://static.tildacdn.pro/";
+const D = [["Комплект оборудования (Принтер, моноблок, денежный ящик, чековые ленты)","Топ продаж",211800,235400,"stor6362-3462-4337-b638-393562396462/12835883.jpg",""],["Комплект оборудования под планшет (Принтер, подставка под планшет, мини денежный ящик, чековые ленты)","Топ продаж",73000,85800,"stor3864-3833-4230-b333-343466616263/8b8f08e8981f11ee87cda9091e96a22c.jpg",""],["Комплект оборудования под планшет (Металлическая POS-подставка, принтер, мини денежный ящик, чековые ленты)","Топ продаж",73000,85800,"stor3537-3139-4266-b865-313636313237/52064e2861c31e423518cd871df5d345.webp",""],["Сенсорный моноблок BNM-309 i5, 8/128 черный","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",185000,205000,"stor3637-6338-4661-b238-616435626336/c40109883983431e1598568086f22cf8.jpg",""],["Сенсорный моноблок Cash Machine S150O, 8/128 черный","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",150000,160000,"stor3965-6238-4732-a464-356663333065/ba4259761c0c277fa63a5853b9f85448.jpg",""],["Сенсорный моноблок Cash Machine S156CM-PI52D, 8/128 черный","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",150000,160000,"stor6435-3766-4435-b731-646565613839/8f690f3a2713ea34ca70112d1822498f.jpg",""],["Сенсорный моноблок BNM-309 DD","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",205000,225000,"stor3035-6138-4661-a437-386166633834/3e3dd2ed74087e704aa83598c8984e64.webp",""],["Сенсорный моноблок BNM-309 i5, 8/128 белый","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",185000,205000,"stor6431-6630-4864-b866-663762653562/52592390.jpg","0"],["Моноблок AT810 4/32","Торгово-кассовое оборудование/Моноблоки и POS-терминалы",160000,0,"stor3732-6664-4465-b661-613330333334/44063575.png","0"],["Принтер чеков XP-80T (USB + WiFi)","Торгово-кассовое оборудование/Принтеры чеков",40000,0,"stor3931-3734-4562-a330-336231626461/33466897.jpg",""],["Принтер чеков XP-T80A (USB + LAN)","Торгово-кассовое оборудование/Принтеры чеков",28000,0,"stor3439-3262-4265-b865-356330393264/12626993.jpg",""],["Принтер чеков XP-S200 (USB + WiFi)","Торгово-кассовое оборудование/Принтеры чеков",40000,0,"stor3832-3331-4130-b535-376238656639/20942079.jpg","0"],["Принтер чеков XP-58 IIK (USB + Bluetooth)","Торгово-кассовое оборудование/Принтеры чеков",20000,0,"stor3361-3064-4439-a135-656430303836/68964729.jpg","0"],["Принтер чеков Xprinter XP-58IIZ (USB)","Торгово-кассовое оборудование/Принтеры чеков",15000,0,"stor6236-3133-4566-b033-363061303463/29932255.jpg",""],["Принтер чеков XP-T80A (USB)","Торгово-кассовое оборудование/Принтеры чеков",28000,0,"stor3439-3262-4265-b865-356330393264/12626993.jpg","0"],["Принтер этикеток XP365B (USB)","Торгово-кассовое оборудование/Принтеры этикеток",30000,0,"stor6163-3265-4331-a331-333966626336/54905724.jpg",""],["Денежный ящик AT405 4/8 (электромехан./скрытая ячейка для чеков и др.)","Торгово-кассовое оборудование/Денежные ящики",23000,0,"stor3631-6332-4064-b731-626138383137/16663316.jpg",""],["Денежный ящик AT210W (электромеханический) 4/6","Торгово-кассовое оборудование/Денежные ящики",18000,0,"stor3235-3134-4632-b934-613363376131/74698628.jpg","0"],["Денежный ящик Cash Machine E-A4 (электромеханический) 4/6","Торгово-кассовое оборудование/Денежные ящики",18000,0,"stor6163-6361-4937-b533-303835623931/82730057.jpg",""],["Денежный ящик AT3030W (механический) 4/5","Торгово-кассовое оборудование/Денежные ящики",15000,0,"stor3365-6261-4036-a136-383133356133/47575706.jpg","1"],["Сканер штрих-кода Zebra DS 2208 с подставкой в комплекте","Торгово-кассовое оборудование/Сканеры штрихкодов",52000,0,"stor6131-3138-4936-b837-633065383039/73838074.jpg",""],["Сканер штрих-кода АТВ - A1W беспроводной с док-станцией","Торгово-кассовое оборудование/Сканеры штрихкодов",42000,0,"stor6166-3337-4835-b935-666636393031/10275799.jpg","1"],["Сканер штрих-кода SPACE LITE-2D-USB","Торгово-кассовое оборудование/Сканеры штрихкодов",24000,0,"stor3239-3539-4463-a337-376263616435/23799896.jpg","0"],["Сканер штрих-кода AT 830W беспроводной","Торгово-кассовое оборудование/Сканеры штрихкодов",20000,0,"stor3764-6535-4435-b662-393461373135/14012913.jpg",""],["Сканер штрих-кодов Cash Machine C132/Y 2.4Ghz","Торгово-кассовое оборудование/Сканеры штрихкодов",20000,0,"stor3030-3232-4636-b638-643534666436/51762127a982fafc024d81e8f646c5a9.jpg",""],["Сканер штрих-кодов Cash Machine C130 USB","Торгово-кассовое оборудование/Сканеры штрихкодов",12000,0,"stor3233-3135-4334-a434-393036366166/f3cde85a7ca53be2b4799d3802c77c46.jpg",""],["Сканер штрих-кода АТВ AT 830rx USB","Торгово-кассовое оборудование/Сканеры штрихкодов",12000,0,"stor6439-6463-4534-b864-363663373034/79157037.jpg","0"],["Сканер штрих-кода AT 6300","Торгово-кассовое оборудование/Сканеры штрихкодов",25000,0,"stor3366-6333-4366-b763-626231326333/57332593.jpg","0"],["Сканер штрих-кода АТВ - A1 проводной","Торгово-кассовое оборудование/Сканеры штрихкодов",28000,0,"stor6139-3637-4666-b334-393933373463/46075589.jpg","0"],["Весы электронные DP Falcon для самообслуживания","Торгово-кассовое оборудование/Весы",1000000,0,"stor3339-6434-4230-b165-343630633937/23101145.jpg",""],["Весы электронные Rongta RLS 1100","Торгово-кассовое оборудование/Весы",200000,0,"stor6234-6565-4064-b563-376465633939/59703453.jpg","0"],["Подставка под планшет","Торгово-кассовое оборудование/Подставки для планшета",20000,0,"stor3364-3262-4937-b062-626338313930/7e620a5887a5bc3c014433408429af38.jpg",""],["Подставка для планшета металлическая","Торгово-кассовое оборудование/Подставки для планшета",20000,0,"stor3739-3135-4637-b939-633039636138/354a29055269fc6daa8c04ee5930fdfd.webp",""],["Кассовый аппарат Порт WP-50","Торгово-кассовое оборудование/Кассовые аппараты",120000,0,"stor3034-3739-4466-b065-646466363762/34532535.jpg","0"],["Счетчик банкнот bill counter oso 928","Банковское оборудование/Счётчики банкнот",0,0,"stor6330-6562-4433-a534-653561323261/41072407.jpg","0"],["Счетчик банкнот REAL CASH RC-1000 (светло серый)","Банковское оборудование/Счётчики банкнот",0,0,"stor3133-6438-4235-b964-386339636631/11935064.jpg","0"],["Счетчик банкнот REAL CASH RC-1200","Банковское оборудование/Счётчики банкнот",0,0,"stor3766-3630-4466-b664-366236643333/72896273.jpg","0"],["Счетчик банкнот REAL CASH RC-1100","Банковское оборудование/Счётчики банкнот",0,0,"stor6335-6430-4339-b562-363835333036/42402063.jpg","0"],["Счетчик банкнот PRO-15","Банковское оборудование/Счётчики банкнот",0,0,"stor3839-3137-4130-b266-323566393861/90581077.jpg","0"],["Счетчик банкнот PRO-40 U NEO белый","Банковское оборудование/Счётчики банкнот",0,0,"stor3963-3038-4363-b737-363032643939/11989148.jpg","0"],["Счетчик банкнот PRO 40 U NEO черный","Банковское оборудование/Счётчики банкнот",0,0,"stor3765-3630-4434-b765-323737653465/88491982.jpg","0"],["Счетчик банкнот PRO 40 U LCD","Банковское оборудование/Счётчики банкнот",0,0,"stor3630-6366-4739-a239-633136353437/84447098.jpg","0"],["Счетчик банкнот PRO 87","Банковское оборудование/Счётчики банкнот",0,0,"stor3331-3032-4734-a538-363230326138/65986437.jpg","0"],["Счетчик банкнот PRO-87 U","Банковское оборудование/Счётчики банкнот",0,0,"stor3331-3032-4734-a538-363230326138/65986437.jpg","0"],["Счетчик банкнот Ntegra Compact","Банковское оборудование/Счётчики банкнот",0,0,"stor6436-6433-4566-b839-386438336231/50257651.jpg","0"],["Детектор банкнот REAL CASH RC-11","Банковское оборудование/Детекторы банкнот",0,0,"stor6637-6135-4434-a633-643234393837/96926822.jpg","0"],["Детектор банкнот PRO 4 LED","Банковское оборудование/Детекторы банкнот",14000,0,"stor3035-6235-4666-b135-663035613463/61563775.jpg","0"],["Детектор банкнот EХPERT 2268","Банковское оборудование/Детекторы банкнот",0,0,"stor3938-3339-4663-b563-653461323433/76111701.jpg","0"],["Детектор банкнот PRO MONIRON DEC MULTI BLACK","Банковское оборудование/Детекторы банкнот",92100,0,"stor3865-6331-4461-a135-616539336163/70640548.jpg","0"],["Детектор банкнот PRO MONIRON DEC MULTI WHITE","Банковское оборудование/Детекторы банкнот",92100,0,"stor6639-3336-4635-b563-343965373861/52993375.jpg","0"],["Детектор банкнот PRO MONIRON DEC POS","Банковское оборудование/Детекторы банкнот",70000,0,"stor3736-3838-4266-b934-383563623763/78276542.jpg","0"],["Детектор банкнот PRO CL 200","Банковское оборудование/Детекторы банкнот",96500,0,"stor3761-3462-4331-b332-343531306334/61563298.jpg","0"],["Детектор банкнот PRO CL-16 IR LCD","Банковское оборудование/Детекторы банкнот",32300,0,"stor3265-6462-4365-b333-666438366166/93973499.jpg","0"],["Детектор банкнот PRO 4 P","Банковское оборудование/Детекторы банкнот",14000,0,"stor3663-3635-4562-b237-343639353034/36793564.jpg","0"],["Детектор банкнот PRO 12 LED LPM","Банковское оборудование/Детекторы банкнот",21000,23000,"stor6533-3063-4532-b531-353035383035/76384749.jpg","0"],["Детектор банкнот PRO 12 LED PRO","Банковское оборудование/Детекторы банкнот",14000,16000,"stor3465-6531-4730-a562-653163643532/99383378.jpg","0"],["Детектор банкнот PRO 7LED","Банковское оборудование/Детекторы банкнот",10000,11000,"stor3330-3962-4265-b132-326435623434/93195984.jpg","0"],["Детектор банкнот PRO-16 LPM LED","Банковское оборудование/Детекторы банкнот",30000,35000,"stor6630-3539-4332-b662-396465623632/82150394.jpg","0"],["Чековая лента 55-58 (19 м.)","Расходные материалы/Чековая лента",140,170,"stor3833-3235-4330-b532-653037356463/90234006.png",""],["Чековая лента 80 мм. (36 м.)","Расходные материалы/Чековая лента",400,470,"stor3238-3965-4131-b663-656237393032/94724188.jpg",""],["Лента этикеток 58*40 мм","Расходные материалы/Ленты этикеток",700,750,"stor3833-3038-4436-a461-623334656632/81245214.png",""],["Лента этикеток 75*120","Расходные материалы/Ленты этикеток",1600,0,"stor6362-3930-4731-b832-323162326664/78599704.png",""],["Лента этикеток 43*25 мм.","Расходные материалы/Ленты этикеток",750,800,"stor3336-3562-4764-a336-613761333966/77308902.png",""],["Лента этикеток 30*20 мм.","Расходные материалы/Ленты этикеток",700,800,"stor3538-6239-4234-b032-373637623764/37819486.png",""]];
+
+const LS = "cm_eq_cart_v1";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("ru-RU").replace(/ /g," ") + " ₸";
+const P = D.map((r, i) => {
+  const seg = r[1].split("/");
+  const cat = seg[0] === "Топ продаж" ? "Готовые комплекты" : (seg[1] || seg[0]);
+  return {id: i, n: r[0], cat, pr: r[2], po: r[3], img: r[4] ? IMG + r[4] : "", oos: r[5] === "0"};
+});
+const CATS = [...new Set(P.map(p => p.cat))];
+let cart = {}; try { cart = JSON.parse(localStorage.getItem(LS) || "{}") } catch (e) {}
+let curCat = "Все";
+const $ = id => document.getElementById(id);
+
+const th = $("th");
+const setTheme = t => { document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("cm_theme", t) } catch (e) {} };
+try { const t = localStorage.getItem("cm_theme"); if (t) document.documentElement.setAttribute("data-theme", t) } catch (e) {}
+th.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  setTheme(cur === "dark" ? "light" : "dark");
+});
+
+function chips() {
+  const all = ["Все", ...CATS];
+  $("chips").innerHTML = all.map(c => {
+    const n = c === "Все" ? P.length : P.filter(p => p.cat === c).length;
+    return `<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c === curCat}">${esc(c)}<b>${n}</b></button>`;
+  }).join("");
+}
+function priceHtml(p) {
+  if (!p.pr) return `<strong>Цена по запросу</strong>`;
+  return `<strong>${fmt(p.pr)}</strong>${p.po > p.pr ? `<s>${fmt(p.po)}</s>` : ""}`;
+}
+function grid() {
+  const q = $("q").value.trim().toLowerCase(), st = $("stock").checked;
+  const list = P.filter(p => (curCat === "Все" || p.cat === curCat) && (!st || !p.oos) && (!q || p.n.toLowerCase().includes(q)));
+  $("grid").innerHTML = list.length ? list.map(p => {
+    const k = cart[p.id] || 0;
+    return `<article class="c${k ? " sel" : ""}">
+      <div class="ph">${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}<span class="bd${p.oos ? "" : " ok"}">${p.oos ? "Под заказ" : "В наличии"}</span></div>
+      <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.n)}</span>
+      <div class="pr">${priceHtml(p)}</div>
+      ${k ? `<div class="stp"><button type="button" data-d="${p.id}" aria-label="Меньше">−</button><input data-q="${p.id}" value="${k}" inputmode="numeric" aria-label="Количество"><button type="button" data-a="${p.id}" aria-label="Больше">+</button></div>`
+          : `<button class="add" type="button" data-a="${p.id}">Добавить</button>`}
+      </div></article>`;
+  }).join("") : `<div class="empty">Ничего не найдено. Попробуйте другой запрос или категорию.</div>`;
+}
+function items() {
+  return Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => { const p = P[id]; return {p, q, sum: p.pr * q} });
+}
+function side() {
+  const it = items();
+  $("lines").innerHTML = it.length ? it.map(({p, q, sum}) => `<div class="ln"><span>${esc(p.n)}</span><span class="r">${p.pr ? fmt(sum) : "по запросу"}</span>
+    <span class="s"><button type="button" data-d="${p.id}" aria-label="Меньше">−</button>${q} шт.<button type="button" data-a="${p.id}" aria-label="Больше">+</button>${p.oos ? " · под заказ" : ""}</span></div>`).join("")
+    : `<p class="note">Пока пусто — добавьте товары из каталога.</p>`;
+  const total = it.reduce((s, x) => s + x.sum, 0), cnt = it.reduce((s, x) => s + x.q, 0);
+  $("tot").textContent = fmt(total);
+  $("mtxt").textContent = cnt ? `${cnt} шт. · ${fmt(total)}` : "Выбрано: 0";
+  try { localStorage.setItem(LS, JSON.stringify(cart)) } catch (e) {}
+}
+function render() { chips(); grid(); side(); }
+function setQ(id, q) { q = Math.max(0, Math.min(999, q | 0)); if (q) cart[id] = q; else delete cart[id]; grid(); side(); }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.c) { curCat = t.dataset.c; chips(); grid(); }
+  else if (t.dataset.a) setQ(t.dataset.a, (cart[t.dataset.a] || 0) + 1);
+  else if (t.dataset.d) setQ(t.dataset.d, (cart[t.dataset.d] || 0) - 1);
+});
+document.addEventListener("change", e => { if (e.target.dataset.q) setQ(e.target.dataset.q, parseInt(e.target.value) || 0) });
+$("q").addEventListener("input", grid);
+$("stock").addEventListener("change", grid);
+$("clr").addEventListener("click", () => { cart = {}; grid(); side(); });
+$("mgo").addEventListener("click", () => $("cart").scrollIntoView({behavior: "smooth"}));
+
+function msg(t, ok) { $("msg").innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${t}</div>`; try { $("msg").scrollIntoView({block: "nearest", behavior: "smooth"}) } catch (e) {} }
+$("f").addEventListener("submit", e => { e.preventDefault(); send(); });
+$("go").addEventListener("click", send);
+async function send() {
+  const f = $("f"), fd = Object.fromEntries(new FormData(f));
+  const it = items();
+  if (!it.length) return msg("Добавьте хотя бы один товар в заявку.");
+  if (!fd.name.trim()) return msg("Укажите имя.");
+  if (fd.phone.replace(/\D/g, "").length < 11) return msg("Укажите телефон полностью, например +7 700 123 45 67.");
+  const total = it.reduce((s, x) => s + x.sum, 0);
+  const sp = new URLSearchParams(location.search);
+  const payload = {
+    name: fd.name.trim(), phone: fd.phone.trim(), city: fd.city, format: fd.format,
+    company: (fd.company || "").trim(), comment: (fd.comment || "").trim(),
+    items: it.map(({p, q, sum}) => ({name: p.n, category: p.cat, qty: q, price: p.pr, sum, preorder: p.oos})),
+    total, page: location.href.split("?")[0],
+    utm: ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].map(k => sp.get(k) ? k + "=" + sp.get(k) : "").filter(Boolean).join("&")
+  };
+  if (!WEBHOOK_URL) return msg("Форма ещё не подключена: вставьте URL вебхука в WEBHOOK_URL.");
+  $("go").disabled = true; $("go").textContent = "Отправляем…";
+  try {
+    await fetch(WEBHOOK_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+    msg("Спасибо! Заявка отправлена — менеджер свяжется с вами в ближайшее время.", true);
+    cart = {}; f.reset(); f.phone.value = "+7 "; grid(); side();
+  } catch (err) {
+    msg("Не удалось отправить. Проверьте интернет или позвоните: +7 (700) 020 05 72.");
+  }
+  $("go").disabled = false; $("go").textContent = "Отправить заявку";
+}
+render();
+}
+</script>
+</body>
+</html>
